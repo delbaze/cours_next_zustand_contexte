@@ -1,0 +1,16 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; }
+.theme-clair { background: #fafafa; color: #222; min-height: 100vh; }
+.theme-sombre { background: #1e1e1e; color: #eee; min-height: 100vh; }
+.theme-sombre a { color: #8ab4f8; }
+.entete { display: flex; gap: 1.5rem; align-items: center; padding: 0.75rem 1.5rem; border-bottom: 1px solid #ccc; }
+.logo { font-weight: bold; font-size: 1.2rem; margin-right: auto; }
+.horloge { font-variant-numeric: tabular-nums; }
+main { padding: 1.5rem; }
+.catalogue { display: grid; grid-template-columns: 1fr 16rem; gap: 2rem; align-items: start; }
+.filtres { display: flex; gap: 1rem; }
+.filtres input { flex: 1; padding: 0.4rem; }
+.liste-produits { list-style: none; padding: 0; }
+.ligne-produit { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 1rem; padding: 0.3rem 0; border-bottom: 1px solid #ddd; }
+.resume-panier { position: sticky; top: 1rem; border: 1px solid #ccc; padding: 1rem; border-radius: 6px; }
+.fiche-produit button { margin-right: 1rem; }
