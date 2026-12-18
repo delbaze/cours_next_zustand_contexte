@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import useSWR from "swr";
-import { modifierProduit, type Produit } from "@/lib/api";
+import { modifierProduit, Utilisateur, type Produit } from "@/lib/api";
 import { formaterPrix } from "@/lib/format";
 import { useHistorique } from "./HistoriqueStoreProvider";
 import { selectConsulter } from "@/lib/historique-store";
@@ -14,12 +14,26 @@ type Props = { produitInitial: Produit };
 export default function ProductDetail({ produitInitial }: Props) {
   const ajouterAuPanier = usePanier(selectAjouter);
   const [error, setError] = useState<string | null>(null);
-  const { data: produit, mutate } = useSWR<Produit>(
-    `/products/${produitInitial.id}`,
-    { fallbackData: produitInitial },
-  );
+  const {
+    data: produit,
+    mutate,
+    isLoading,
+  } = useSWR<Produit>(`/products/${produitInitial.id}`, {
+    fallbackData: produitInitial,
+    onSuccess() {console.log("Je suis en succes")},
+  
+  });
 
+  const { data: utilisateur } = useSWR<Utilisateur>("/me");
   const consulter = useHistorique(selectConsulter);
+  const signalerVue = useEffectEvent((id: number) => {
+    console.log(
+      `Produit ${id} consulté par ${utilisateur ? utilisateur.nom : "un visiteur"} `,
+    );
+  });
+  useEffect(() => {
+    signalerVue(produitInitial.id);
+  }, [produitInitial.id]);
 
   useEffect(() => {
     if (produit) consulter(produit);
