@@ -2,27 +2,28 @@
 
 import { useContext, useState, useMemo } from "react";
 import useSWR from "swr";
-import { AppContext } from "@/app/providers";
 import { API_URL, fetcher, type Produit } from "@/lib/api";
 import ProductRow from "./ProductRow";
 import SearchBar from "./SearchBar";
 import CartSummary from "./CartSummary";
+import { usePanier } from "./PanierStoreProvider";
+import { selectAjouter } from "@/lib/panier-store";
 
 export default function Catalogue() {
-  const { ajouterAuPanier } = useContext(AppContext);
-  const [categorie, setCategorie] = useState("");  //  => [useState(""), useState("")]
+  const ajouterAuPanier = usePanier(selectAjouter);
+  const [categorie, setCategorie] = useState(""); //  => [useState(""), useState("")]
   const [recherche, setRecherche] = useState("");
 
   const {
     data: produits,
     error,
     isLoading,
-  } = useSWR<Produit[]>(`${API_URL}/products`, fetcher);
+  } = useSWR<Produit[]>(`/products`, fetcher);
   const { data: categories } = useSWR<string[]>(
-    `${API_URL}/categories`,
+    `/categories`,
     fetcher,
   );
-  
+
   const visibles = useMemo(
     () =>
       (produits ?? []).filter(
@@ -33,7 +34,6 @@ export default function Catalogue() {
     [produits, recherche, categorie],
   );
 
-  
   if (error) return <p>Impossible de charger le catalogue.</p>;
   if (isLoading || !produits) return <p>Chargement du catalogue...</p>;
   return (

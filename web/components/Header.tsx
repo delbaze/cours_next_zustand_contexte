@@ -2,16 +2,19 @@
 
 import { useContext } from "react";
 import Link from "next/link";
-import { AppContext, useTheme } from "@/app/providers";
+import { useTheme } from "@/app/providers";
 import Horloge from "./Horloge";
 import { selectNombreArticles } from "@/lib/panier-store";
 import { usePanier } from "./PanierStoreProvider";
+import useSWR from "swr";
+import { type Utilisateur } from "@/lib/api";
 export default function Header() {
   const {  theme, basculerTheme } = useTheme();
-  const { utilisateur, panier} = useContext(AppContext);
   // const nombreArticles = panier.reduce((total, ligne) => total + ligne.quantite, 0);
 
+  const {data: utilisateur}  = useSWR<Utilisateur>("/me")
   const nombreArticles = usePanier(selectNombreArticles);
+
   return (
     <header className="entete">
       <Link href="/" className="logo">

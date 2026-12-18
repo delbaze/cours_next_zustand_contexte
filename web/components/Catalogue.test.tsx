@@ -26,7 +26,7 @@ describe("Catalogue", () => {
   });
 
   it("affiche un message si l'API répond en erreur", async () => {
-    serveur.use(http.get(`${API_URL}/products`, () => new HttpResponse(null, { status: 500 })));
+    serveur.use(http.get(`/products`, () => new HttpResponse(null, { status: 500 })));
 
     rendreAvecProviders(<Catalogue />);
 

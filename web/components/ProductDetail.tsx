@@ -2,16 +2,18 @@
 
 import { useContext, useEffect } from "react";
 import useSWR from "swr";
-import { AppContext } from "@/app/providers";
 import { API_URL, fetcher, type Produit } from "@/lib/api";
 import { formaterPrix } from "@/lib/format";
 import { useHistorique } from "./HistoriqueStoreProvider";
 import { selectConsulter } from "@/lib/historique-store";
+import { usePanier } from "./PanierStoreProvider";
+import { selectAjouter } from "@/lib/panier-store";
 
 type Props = { id: number };
 
 export default function ProductDetail({ id }: Props) {
-  const { ajouterAuPanier } = useContext(AppContext);
+  const ajouterAuPanier = usePanier(selectAjouter);
+
   const { data: produit, mutate } = useSWR<Produit>(
     `${API_URL}/products/${id}`,
     fetcher,
@@ -26,7 +28,7 @@ export default function ProductDetail({ id }: Props) {
   if (!produit) return <p>Chargement du produit...</p>;
 
   const basculerFavori = async () => {
-    await fetch(`${API_URL}/products/${id}`, {
+    await fetch(`/products/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ favori: !produit.favori }),

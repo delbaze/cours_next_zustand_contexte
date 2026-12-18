@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import CartSummary from "./CartSummary";
-import { AppContext, type AppContextValue } from "@/app/providers";
 import { produitsDeTest } from "@/mocks/donnees";
 import { rendreAvecProviders } from "@/test-utils";
 
