@@ -1,8 +1,8 @@
 "use client";
 
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import useSWR from "swr";
-import { API_URL, fetcher, modifierProduit, type Produit } from "@/lib/api";
+import { modifierProduit, type Produit } from "@/lib/api";
 import { formaterPrix } from "@/lib/format";
 import { useHistorique } from "./HistoriqueStoreProvider";
 import { selectConsulter } from "@/lib/historique-store";
@@ -33,7 +33,7 @@ export default function ProductDetail({ produitInitial }: Props) {
       await mutate(modifierProduit(produit.id, { favori: attendu.favori }), {
         optimisticData: attendu, // dès l'appel du mutate, SWR remplace les données en cache par "attendu", donc le composant se rerend immédiatement
         rollbackOnError: true, // si modifierProduit rejette, SWR restaure automatiquement l'ancien produit dans le cache (donc le composant revient à son état précédent)
-        populateCache: true,// quand la promesse réussit, SWR met dans le cache la valeur renvoyée par le serveur, à la place de "attendu"
+        populateCache: true, // quand la promesse réussit, SWR met dans le cache la valeur renvoyée par le serveur, à la place de "attendu"
         revalidate: false, // après le succes, SWR ne refait pas un GET pour recharger le produit, on fait confiance à ce qu'on vient de mettre dans le cache, ça évite une requête inutile
       });
     } catch {

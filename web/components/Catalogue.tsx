@@ -1,6 +1,12 @@
 "use client";
 
-import { useContext, useState, useMemo } from "react";
+import {
+  useContext,
+  useState,
+  useMemo,
+  useDeferredValue,
+  useTransition,
+} from "react";
 import useSWR from "swr";
 import { API_URL, fetcher, type Produit } from "@/lib/api";
 import ProductRow from "./ProductRow";
@@ -8,34 +14,36 @@ import SearchBar from "./SearchBar";
 import CartSummary from "./CartSummary";
 import { usePanier } from "./PanierStoreProvider";
 import { selectAjouter } from "@/lib/panier-store";
+import ListeProduits from "./ListeProduits";
 
 export default function Catalogue() {
   const ajouterAuPanier = usePanier(selectAjouter);
   const [categorie, setCategorie] = useState(""); //  => [useState(""), useState("")]
+  const [categorieFiltre, setCategorieFiltre] = useState(""); //  => [useState(""), useState("")]
   const [recherche, setRecherche] = useState("");
+  const rechercheDifferee = useDeferredValue(recherche);
 
+  const [enTransition, demarrerTransition] = useTransition();
+  console.log("recherche", recherche);
+  console.log("rechercheDifferee", rechercheDifferee);
+  console.log("categorie", categorie, "categorieFiltre", categorieFiltre, "enTransition", enTransition);
   const {
     data: produits,
     error,
     isLoading,
   } = useSWR<Produit[]>(`/products`, fetcher);
-  const { data: categories } = useSWR<string[]>(
-    `/categories`,
-    fetcher,
-  );
-
-  const visibles = useMemo(
-    () =>
-      (produits ?? []).filter(
-        (p) =>
-          p.nom.toLowerCase().includes(recherche.toLowerCase()) &&
-          (categorie === "" || p.categorie === categorie),
-      ),
-    [produits, recherche, categorie],
-  );
+  const { data: categories } = useSWR<string[]>(`/categories`, fetcher);
+  
+  const changerCategorie = (valeur: string) =>  {
+    setCategorie(valeur); // ça c'est urgent, le menu affiche tout de suite le choix
+    demarrerTransition(() => {
+      setCategorieFiltre(valeur); // non urgence : la liste suit quand elle peut le faire
+    })
+  }
 
   if (error) return <p>Impossible de charger le catalogue.</p>;
   if (isLoading || !produits) return <p>Chargement du catalogue...</p>;
+  const enRetard = recherche !== rechercheDifferee || enTransition;
   return (
     <div className="catalogue">
       <section>
@@ -43,7 +51,7 @@ export default function Catalogue() {
           <SearchBar valeur={recherche} onChange={setRecherche} />
           <select
             value={categorie}
-            onChange={(e) => setCategorie(e.target.value)}
+            onChange={(e) => changerCategorie(e.target.value)}
           >
             <option value="">Toutes les catégories</option>
             {categories?.map((c) => (
@@ -53,16 +61,14 @@ export default function Catalogue() {
             ))}
           </select>
         </div>
-        <p>{visibles.length} produit(s)</p>
-        <ul className="liste-produits">
-          {visibles.map((produit) => (
-            <ProductRow
-              key={produit.id}
-              produit={produit}
-              onAjouter={ajouterAuPanier}
-            />
-          ))}
-        </ul>
+        <div style={{ opacity: enRetard ? 0.5 : 1 }}>
+          <ListeProduits
+            categorie={categorieFiltre}
+            produits={produits}
+            recherche={rechercheDifferee}
+            onAjouter={ajouterAuPanier}
+          />
+        </div>
       </section>
       <CartSummary />
     </div>

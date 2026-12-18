@@ -29,6 +29,9 @@ export async function modifierProduit(
   id: number,
   modifications: Partial<Produit>,
 ): Promise<Produit> {
+
+  //simulation de 3 secondes de réseau
+  // await new Promise(resolve => setTimeout(resolve, 3000));
   const response = await fetch(`${API_URL}/products/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
