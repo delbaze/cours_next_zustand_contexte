@@ -1,22 +1,22 @@
 "use client";
 
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import useSWR from "swr";
-import { API_URL, fetcher, type Produit } from "@/lib/api";
+import { API_URL, fetcher, modifierProduit, type Produit } from "@/lib/api";
 import { formaterPrix } from "@/lib/format";
 import { useHistorique } from "./HistoriqueStoreProvider";
 import { selectConsulter } from "@/lib/historique-store";
 import { usePanier } from "./PanierStoreProvider";
 import { selectAjouter } from "@/lib/panier-store";
 
-type Props = { id: number };
+type Props = { produitInitial: Produit };
 
-export default function ProductDetail({ id }: Props) {
+export default function ProductDetail({ produitInitial }: Props) {
   const ajouterAuPanier = usePanier(selectAjouter);
-
+  const [error, setError] = useState<string | null>(null);
   const { data: produit, mutate } = useSWR<Produit>(
-    `${API_URL}/products/${id}`,
-    fetcher,
+    `/products/${produitInitial.id}`,
+    { fallbackData: produitInitial },
   );
 
   const consulter = useHistorique(selectConsulter);
@@ -28,12 +28,18 @@ export default function ProductDetail({ id }: Props) {
   if (!produit) return <p>Chargement du produit...</p>;
 
   const basculerFavori = async () => {
-    await fetch(`/products/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ favori: !produit.favori }),
-    });
-    mutate();
+    const attendu = { ...produit, favori: !produit.favori }; // attendu c'est ce qu'on aimerait avoir comme modification de manière optimiste
+    try {
+      await mutate(modifierProduit(produit.id, { favori: attendu.favori }), {
+        optimisticData: attendu, // dès l'appel du mutate, SWR remplace les données en cache par "attendu", donc le composant se rerend immédiatement
+        rollbackOnError: true, // si modifierProduit rejette, SWR restaure automatiquement l'ancien produit dans le cache (donc le composant revient à son état précédent)
+        populateCache: true,// quand la promesse réussit, SWR met dans le cache la valeur renvoyée par le serveur, à la place de "attendu"
+        revalidate: false, // après le succes, SWR ne refait pas un GET pour recharger le produit, on fait confiance à ce qu'on vient de mettre dans le cache, ça évite une requête inutile
+      });
+    } catch {
+      setError("La modification n'a pas pu être enregistrée");
+    }
+    // mutate();
   };
 
   return (
@@ -53,6 +59,7 @@ export default function ProductDetail({ id }: Props) {
       >
         Ajouter au panier
       </button>
+      {error && <p role="alert">{error}</p>}
     </article>
   );
 }

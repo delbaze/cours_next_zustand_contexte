@@ -10,5 +10,5 @@ export default async function PageProduit({ params }: Props) {
   if (!reponse.ok) notFound();
   const produit: Produit = await reponse.json();
 
-  return <ProductDetail id={produit.id} />;
+  return <ProductDetail produitInitial={produit} />;
 }
