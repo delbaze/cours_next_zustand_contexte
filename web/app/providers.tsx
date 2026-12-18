@@ -11,6 +11,7 @@ import {
 } from "react";
 import { API_URL, type Produit, type Utilisateur } from "@/lib/api";
 import { PanierStoreProvider } from "@/components/PanierStoreProvider";
+import { HistoriqueStoreProvider } from "@/components/HistoriqueStoreProvider";
 
 export type LignePanier = { produit: Produit; quantite: number };
 
@@ -89,7 +90,9 @@ export default function Providers({ children }: { children: ReactNode }) {
     <ThemeContext value={valeurTheme}>
       <AppContext value={valeurApp}>
         <PanierStoreProvider>
-          <div className={`theme-${theme}`}>{children}</div>
+          <HistoriqueStoreProvider>
+            <div className={`theme-${theme}`}>{children}</div>
+          </HistoriqueStoreProvider>
         </PanierStoreProvider>
       </AppContext>
     </ThemeContext>

@@ -1,17 +1,13 @@
 "use client";
 
-import { useContext } from "react";
-import { AppContext } from "@/app/providers";
 import { formaterPrix } from "@/lib/format";
+import { usePanier } from "./PanierStoreProvider";
+import { selectMontant, selectNombreArticles } from "@/lib/panier-store";
 
 export default function CartSummary() {
-  const { panier } = useContext(AppContext);
+  const nombre = usePanier(selectNombreArticles);
+  const montant = usePanier(selectMontant);
 
-  const nombre = panier.reduce((total, ligne) => total + ligne.quantite, 0);
-  const montant = panier.reduce(
-    (total, ligne) => total + ligne.quantite * ligne.produit.prix,
-    0,
-  );
 
   return (
     <aside className="resume-panier">
