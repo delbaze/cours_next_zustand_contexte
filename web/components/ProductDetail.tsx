@@ -8,6 +8,7 @@ import { useHistorique } from "./HistoriqueStoreProvider";
 import { selectConsulter } from "@/lib/historique-store";
 import { usePanier } from "./PanierStoreProvider";
 import { selectAjouter } from "@/lib/panier-store";
+import Onglets from "./Onglets";
 
 type Props = { produitInitial: Produit };
 
@@ -20,8 +21,9 @@ export default function ProductDetail({ produitInitial }: Props) {
     isLoading,
   } = useSWR<Produit>(`/products/${produitInitial.id}`, {
     fallbackData: produitInitial,
-    onSuccess() {console.log("Je suis en succes")},
-  
+    onSuccess() {
+      console.log("Je suis en succes");
+    },
   });
 
   const { data: utilisateur } = useSWR<Utilisateur>("/me");
@@ -74,6 +76,23 @@ export default function ProductDetail({ produitInitial }: Props) {
         Ajouter au panier
       </button>
       {error && <p role="alert">{error}</p>}
+
+      <Onglets valeurParDefaut="description">
+        <Onglets.Liste>
+          <Onglets.Onglet valeur="description">Description</Onglets.Onglet>
+          <Onglets.Onglet valeur="caracteristiques">
+            Caractéristiques
+          </Onglets.Onglet>
+        </Onglets.Liste>
+        <Onglets.Panneau valeur="description">
+          <p>{produit.description}</p>
+        </Onglets.Panneau>
+        <Onglets.Panneau valeur="caracteristiques">
+          <p>Catégorie : {produit.categorie}</p>
+          <p>Prix : {formaterPrix(produit.prix)}</p>
+          <p>Stock : {produit.stock}</p>
+        </Onglets.Panneau>
+      </Onglets>
     </article>
   );
 }

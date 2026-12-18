@@ -1,6 +1,11 @@
 "use client";
 
-import { Activity, useState, useDeferredValue, useTransition } from "react";
+import Onglets, {
+  OngletsListe,
+  OngletsOnglet,
+  OngletsPanneau,
+} from "@/components/Onglets";
+import { Activity, useState, useDeferredValue, useTransition, useRef } from "react";
 import useSWR from "swr";
 import { API_URL, fetcher, type Produit } from "@/lib/api";
 import ProductRow from "./ProductRow";
@@ -10,6 +15,9 @@ import { usePanier } from "./PanierStoreProvider";
 import { selectAjouter } from "@/lib/panier-store";
 import ListeProduits from "./ListeProduits";
 import PanneauPanier from "./PanneauPanier";
+import Demo from "./Demo";
+import Nom, { NomAvecBordure, NomAvecUtilisateur } from "./Nom";
+import DemoRenderProps from "./DemoRenderProps";
 
 export default function Catalogue() {
   const ajouterAuPanier = usePanier(selectAjouter);
@@ -31,6 +39,8 @@ export default function Catalogue() {
     "enTransition",
     enTransition,
   );
+
+  const inputRef = useRef(null);
   const {
     data: produits,
     error,
@@ -38,6 +48,7 @@ export default function Catalogue() {
   } = useSWR<Produit[]>(`/products`, fetcher);
   const { data: categories } = useSWR<string[]>(`/categories`, fetcher);
 
+  
   const changerCategorie = (valeur: string) => {
     setCategorie(valeur); // ça c'est urgent, le menu affiche tout de suite le choix
     demarrerTransition(() => {
@@ -45,14 +56,19 @@ export default function Catalogue() {
     });
   };
 
+
   if (error) return <p>Impossible de charger le catalogue.</p>;
   if (isLoading || !produits) return <p>Chargement du catalogue...</p>;
   const enRetard = recherche !== rechercheDifferee || enTransition;
   return (
     <div className="catalogue">
+      <DemoRenderProps />
+      {/* <Nom nom="toto"/> */}
+      {/* <NomAvecBordure nom="tata"/> */}
+      {/* <NomAvecUtilisateur/> */}
       <section>
         <div className="filtres">
-          <SearchBar valeur={recherche} onChange={setRecherche} />
+          <SearchBar ref={inputRef} valeur={recherche} onChange={setRecherche} />
           <select
             value={categorie}
             onChange={(e) => changerCategorie(e.target.value)}

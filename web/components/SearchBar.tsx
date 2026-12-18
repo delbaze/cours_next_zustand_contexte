@@ -1,20 +1,31 @@
 "use client";
 
-import { useContext, useState } from "react";
-import { AppContext } from "@/app/providers";
+import { forwardRef, useEffect, useRef } from "react";
 
 type Props = {
   valeur: string;
   onChange: (valeur: string) => void;
-}
-export default function SearchBar({valeur, onChange} : Props) {
+};
+const SearchBar = forwardRef<HTMLInputElement, Props>(function SearchBar(
+  { valeur, onChange },
+  ref,
+) {
 
+  const afficherLaValeur = () => {
+    console.log(ref?.current.value);
+  }
   return (
-    <input
-      type="search"
-      placeholder="Rechercher un produit"
-      value={valeur}
-      onChange={(evenement) => onChange(evenement.target.value)}
-    />
+    <>
+      <input
+        ref={ref}
+        type="search"
+        placeholder="Rechercher un produit"
+        value={valeur}
+        onChange={(evenement) => onChange(evenement.target.value)}
+      />
+      <button onClick={afficherLaValeur}>Console logger la valeur de l'input</button>
+    </>
   );
-}
+});
+
+export default SearchBar;
